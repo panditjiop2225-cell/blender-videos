@@ -312,7 +312,7 @@ class Character:
             P["lash" + s].hide_render = shut
             P["shut" + s].hide_render = not shut
             P["brow" + s].matrix_world = (head @ T((c.x + w * h / 2, fy - .012, top + (3.4 + p["brow"] * 2.5) * h))
-                                          @ Matrix.Rotation(sx * (p["browa"] + (.10 if self.girl else .03)), 4, "Y"))
+                                          @ Matrix.Rotation(sx * (p["browa"] + (.12 if self.girl else .04)), 4, "Y"))
             P["blush" + s].matrix_world = head @ T((sx * 8.7 * U - U / 2, fy - .008, 5.3 * U))
         self.blush_mat.node_tree.nodes["Tint"].outputs[0].default_value = (
             *(lin(SKIN) * (1 - p["blush"]) + lin("#FF4A78") * p["blush"]), 1)

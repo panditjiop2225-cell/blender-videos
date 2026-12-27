@@ -220,13 +220,15 @@ def field(mat):
     O = []
     f = Vox((-70, 69), (-50, 90), (0, 3))
     f.paint(f.Z <= 1 + (np.sin(f.X * .21) + np.sin(f.Y * .17 + f.X * .05)) * .6, "#58A83A").box((-70, 69), (-50, 90), (0, 0), "#58A83A")
+    stage = (np.hypot(f.X / 24, (f.Y + 4) / 26) < 1)                                          # flat where they stand
+    f.paint(stage & (f.Z > 1), None).paint(stage & (f.Z == 1), "#58A83A")
     f.paint((f.X * 7 + f.Y * 13) % 11 == 0, "#7CC94A", only=True)
     O.append(at(f.obj("Grass", .1, mat, .15), (0, 0, -.15)))
     m = Vox((-90, 89), (0, 30), (0, 13))                                                   # mustard rows
     rng = np.random.default_rng(8)
     m.paint((m.Z < 4 + rng.random(m.X.shape) * 6 + m.Y * .16) & (m.Y % 5 < 3), "#FFD21E")
     m.paint((m.Z < 4 + m.Y * .1) & (m.a > 0), "#6DB23A")
-    O.append(at(m.obj("Mustard", .1, mat, .15), (0, 4.2, 0)))
+    O.append(at(m.obj("Mustard", .1, mat, .15), (0, 4.2, -.12)))
     h = Vox((-24, 23), (0, 12), (0, 34)).box((-20, 19), (0, 12), (0, 20), "#F6D7A0")        # small farmhouse
     for z in range(21, 34):
         k = 24 - (z - 21) * 1.7

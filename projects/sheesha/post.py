@@ -22,7 +22,7 @@ def shift_blur(im, axis, offset, length):
     n = im.shape[axis]
     k = max(1, int(length))
     acc = np.zeros(im.shape, np.float32)
-    steps = min(k, 48)
+    steps = min(k, 160)
     for s in np.linspace(-.5, .5, steps):
         idx = (np.arange(n) + int(offset + s * k)) % (2 * n)
         idx = np.where(idx >= n, 2 * n - 1 - idx, idx)

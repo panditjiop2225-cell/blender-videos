@@ -147,5 +147,5 @@ def voxel_material(name="Voxel", tint=None, rough=.55, line=.62):
     L(mul.outputs[0], bsdf.inputs["Emission Color"])
     L(em.outputs["Fac"], bsdf.inputs["Emission Strength"])
     bsdf.inputs["Roughness"].default_value = rough
-    bsdf.inputs["Specular IOR Level"].default_value = .25
+    bsdf.inputs["Specular IOR Level"].default_value = .1
     return m

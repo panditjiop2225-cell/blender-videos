@@ -233,7 +233,7 @@ class Film:
     def hook(self, b, n):
         t, wow = self.t, sm(b, 1.0, 1.2)
         self.girl.pose(pos=(.80, -1.35, .06), yaw=pi + .36 + .05 * sin(t * 3), bob=bounce(b, .02), t=t, hr=.08 * sin(t * 2.4),
-                       blush=mix(.55, 1, sm(b, .2, 1.2)), lid=blink(b, [.55]) + .12 * (1 - wow), gx=.45 * wow - .1, brow=wow, mouth="o" if wow > .5 else "smile",
+                       blush=mix(.55, 1, sm(b, .2, 1.2)), lid=blink(b, [.55]) , gx=.45 * wow - .1, brow=wow, mouth="o" if wow > .5 else "smile",
                        handL=("h", (.36, -.52, .13 + .03 * sin(t * 6))), hp=.03)
         x = mix(2.6, .52, snap(b, .75, 1.15))
         self.boy.pose(pos=(x, -2.95, .06), yaw=pi + .30, t=t, bob=bounce(b, .03), mouth="grin", brow=.6, gx=-.5, hr=.10 * sm(b, .9, 1.3),
@@ -268,7 +268,7 @@ class Film:
                        mouth="shy", gx=mix(-.7, .6, shy), gy=-.8 * shy, lid=.15 * shy + blink(b, [.4]), hy=mix(-.3, .25, shy), hp=.12 * shy, blush=1, wind=.25)
         self.burst((0, .0, 1.1), b + .4, 22, 2, 1.7, .9, 1.2, .9, life=3)
         k = sm(b, 0, n)
-        return (mix(.9, -.7, k), mix(-5.2, -4.9, k), mix(.8, 1.15, k)), (0, 0, 1.60), 53
+        return (mix(.9, -.7, k), mix(-5.2, -4.9, k), mix(.8, 1.15, k)), (.07, 0, 1.60), 54
 
     def run(self, b, n):
         t = self.t
@@ -286,7 +286,7 @@ class Film:
         t = self.t
         self.pillar.hide_render = False
         sets.at(self.pillar, (-.75, .2, 0))
-        out = snap(b, .15, .5) * (1 - .55 * sm(b, 1.05, 1.2) * (1 - sm(b, 1.3, 1.5)))
+        out = snap(b, .0, .35) * (1 - .55 * sm(b, 1.05, 1.2) * (1 - sm(b, 1.3, 1.5)))
         x = mix(-.75, .12, out)
         self.girl.pose(pos=(x, 1.05, 0), t=t, yaw=-.12, side=.18 * out, hr=.12 * out, bob=bounce(b, .03), handR=("w", (-.18 if out > .3 else -.4, .55, 1.30)),
                        handL=("h", (.33, -.54, .12)) if b > 1.3 else None, gx=mix(-.9, .5, sm(b, 1.3, 1.5)), gy=-.4 * sm(b, 1.3, 1.5), brow=1 - sm(b, 1.2, 1.5),
@@ -335,9 +335,9 @@ class Film:
                 x.matrix_world = M
         return cam, (-.22, 0, 1.95), 46
 
-    def suns(self, bow, y=2.4, only=9):
+    def suns(self, bow, y=2.4, only=9, gap=.82):
         for i, (st, hd) in enumerate(self.flowers[:only]):
-            x = (i - 4) * .82
+            x = (i - 4) * gap
             sw = .05 * sin(self.t * 2.4 + i)
             h = 1 + .12 * ((i * 3) % 4) / 3
             base = V(x, y + .35 * (i % 2), 0)
@@ -377,12 +377,12 @@ class Film:
     def bow(self, b, n):
         t = self.t
         d = snap(b, .3, .8)
-        self.suns(lambda i: snap(b, .35 + .07 * abs(i - 4), .85 + .07 * abs(i - 4)), 1.5)
+        self.suns(lambda i: snap(b, .35 + .07 * abs(i - 4), .85 + .07 * abs(i - 4)), 1.3, gap=1.12)
         self.girl.pose(pos=(0, 0, 0), t=t, bob=-.03 * d, hp=.30 * d, hr=.09 * d, gx=.35 * d, gy=-1 * d, lid=mix(0, .62, d) + blink(b, [1.55]), brow=-.2 * d, browa=.1 * d, mouth="shy",
                        blush=1, handL=("b", (.10, -.42, 1.02)), handR=("b", (-.10, -.42, .98)), twist=.05 * sin(t * 4), wind=.25)
         self.boy.pose(visible=False)
         k = sm(b, 0, n)
-        return (mix(.75, -.35, k), mix(-5.2, -4.2, k), mix(1.9, 1.35, k)), (0, 0, 1.72), 45
+        return (mix(.75, -.35, k), mix(-5.2, -4.2, k), mix(1.9, 1.35, k)), (0, 0, 1.70), 49
 
     def bow_b(self, b, n):
         t = self.t
@@ -409,15 +409,15 @@ class Film:
         seat = F.matrix_world.copy()
         s = seat.to_translation()
         start = V(.10, -3.95, 1.05)
-        hand = start.lerp(s + V(.05, .10, -.06), put) + V(0, .22 * sin(put * pi), .1 * sin(put * pi))
+        hand = start.lerp(s + V(.24, .10, -.12), put) + V(0, .22 * sin(put * pi), .1 * sin(put * pi))
         if b < 1.2:
-            F.matrix_world = Matrix.Translation(hand + V(0, .10, .10)).lerp(seat, sm(b, 1.0, 1.2))
+            F.matrix_world = Matrix.Translation(hand + V(-.12, .10, .14)).lerp(seat, sm(b, 1.0, 1.2))
         hand = hand.lerp(V(.18, -4.2, .95), back)
         self.boy.pose(pos=(.70, -4.5, .06), yaw=pi - .30, t=t, bob=bounce(b, .02), handL=("w", hand), gx=.7, gy=.3 * put, hy=.18, mouth="smile" if b < 1.6 else "grin", blush=.4, brow=.3, lid=blink(b, [1.9]))
         self.burst((-.1, -5.3, 1.6), b - 1.25, 22, 8, 1.9, 1.3, 1.1, -.6)
         k = sm(b, 0, n)
         self.light("#FFD9B0", "#FFE9D0", .7, (.3, -.75, -1), 1.9, (1, .88, .72), (0, -.6, 3.9), (0, -4.5, 1.4), 70)
-        return (mix(.5, -.35, k), mix(-.35, -.7, k), mix(1.75, 1.95, k)), (0, -4.5, 1.72), mix(62, 57, k)
+        return (mix(.5, -.35, k), mix(-.35, -.7, k), mix(1.75, 1.95, k)), (mix(0, -.16, k), -4.5, 1.72), mix(62, 58, k)
 
     def reveal(self, b, n):
         t = self.t
@@ -430,13 +430,13 @@ class Film:
     def heart(self, b, n):
         t = self.t
         g = snap(b, 0, .45)
-        c = V(0, -.12, mix(1.85, 2.3, g))
+        c = V(0, -.12, mix(1.85, 2.5, g))
         self.mirror.set(1, .5 * math.exp(-(b % 1) * 5), c)
-        S = Matrix.Translation(c) @ Matrix.Scale(mix(1.0, 1.62, g), 4) @ Matrix.Translation(-c)
+        S = Matrix.Translation(c) @ Matrix.Scale(mix(1.0, 1.24, g), 4) @ Matrix.Translation(-c)
         for o in self.mirror.objs:
             o.matrix_world = S @ o.matrix_world
         close = sm(b, .2, .7)
-        x = mix(.80, .64, close)
+        x = mix(.82, .69, close)
         self.boy.pose(pos=(-x, -1.6, .06), yaw=.42, t=t, bob=bounce(b), hy=.12, hr=.10 * close, gx=.6, mouth="grin", blush=.5, brow=.4, lid=blink(b, [.9]),
                       handL=("w", (-.05, -2.05, 1.0)))
         self.girl.pose(pos=(x, -1.6, .06), yaw=-.36, t=t, bob=bounce(b), hy=-.05, hr=-.10 * close, hp=.05, gx=-.5, mouth="grin" if b < .7 else "smile", blush=1, flower=1,
@@ -444,12 +444,12 @@ class Film:
         self.burst((0, -.5, 2.0), b - .1, 30, 9, 2.3, 1.7, 1, .05, 1.2, 3)
         self.light("#FFD9B0", "#FFE9D0", .7, (.35, .75, -1), 2.1, (1, .88, .72), (0, -6, 3.6), (0, -1.5, 1.5), 70)
         k = sm(b, 0, n)
-        return (mix(-.7, .25, k), mix(-6.0, -6.6, k), mix(1.6, 1.8, k)), (0, 0, 2.02), 51
+        return (mix(-.25, .25, k), mix(-6.2, -6.6, k), mix(1.6, 1.8, k)), (0, 0, 2.08), 52
 
     def card(self, b, n):
         back = sm(b, 1.55, 1.95)
-        c = V(0, -.12, mix(2.3, 1.78, back))
-        k = mix(1.62, 1.0, back)
+        c = V(0, -.12, mix(2.12, 1.78, back))
+        k = mix(1.12, 1.0, back)
         self.mirror.set(1 - back, .5 * math.exp(-(b % 1) * 5), c)
         S = Matrix.Translation(c) @ Matrix.Scale(k, 4) @ Matrix.Translation(-c)
         for o in self.mirror.objs:
@@ -516,7 +516,7 @@ def main():
         if film.pending_vyx:
             b, o = film.pending_vyx
             bpy.context.view_layer.update()
-            film.vyx.update(b - .1, o, film.cam, 3.0, 0, .06, .62, .12 * sin(b * 1.6))
+            film.vyx.update(b + .12, o, film.cam, 3.0, 0, .02, .56, .12 * sin(b * 1.6))
         part = out / "partial.png"
         film.s.render.filepath = str(part)
         bpy.ops.render.render(write_still=True)
