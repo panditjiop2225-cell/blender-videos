@@ -6,10 +6,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-W, H, FPS, BPM, N = 1080, 1920, 24, 84, 514
-# beat of the cut -> direction of the whip (dx, dy). The last one joins the end card to the opening.
-WHIPS = {2: (-1, 0), 6: (1, 0), 10: (-1, 0), 14: (0, 1), 18: (1, 0), 22: (-1, 0), 28: (0, -1), 30: (1, 0)}
-HARD = [3.9, 7.9, 12, 16, 20, 25, 26.2]
+from timing import BPM, FPS, FRAMES as N, HARD, WHIPS
+
+W, H = 1080, 1920
 SPAN = 3
 
 

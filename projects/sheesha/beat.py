@@ -4,11 +4,13 @@ import wave
 
 import numpy as np
 
-SR, BPM, BEATS = 48000, 84, 30
+from timing import BEATS, BPM, FRAMES, FPS, HARD, WHIPS as WHIP_DIR
+
+SR = 48000
 B = 60 / BPM
-CUTS = [0, 2, 3.9, 6, 7.9, 10, 12, 14, 16, 18, 20, 22, 25, 26.2, 28]
-WHIPS = [2, 6, 10, 14, 18, 22, 28]
-N = round(BEATS * B * SR)
+WHIPS = [b for b in WHIP_DIR if b < BEATS]
+CUTS = sorted([0, *WHIPS, *HARD])
+N = round(FRAMES / FPS * SR)
 rng = np.random.default_rng(1)
 mix = np.zeros((N, 2))
 
@@ -55,7 +57,7 @@ def bell(f):
 
 low, high, hat = dhol_low(), dhol_high(), noise(.05, 6000, 14000) * np.exp(-t(.05) * 80)
 for b in range(BEATS):
-    if b < 28:
+    if b < 31:
         put(b, low, .75)
         put(b + .75, low, .42)
     put(b + .5, high, .40, .2)
@@ -79,11 +81,11 @@ for c in CUTS:                                                                # 
     put(c, noise(.9, 3000, 15000) * np.exp(-t(.9) * 5), .20)
     put(c, low, .5)
     put(c, bell(1174.7), .10, .2)
-for w in WHIPS + [30]:                                                        # whoosh into every whip pan
+for w in WHIPS + [BEATS]:                                                        # whoosh into every whip pan
     n = noise(.38, 400, 6000)
     put(w - .38 / B, n * np.linspace(0, 1, len(n)) ** 3, .30)
 for i, n in enumerate((0, 4, 7, 12)):
-    put(26.2 + i * .12, bell(1174.7 * 2 ** (n / 12)), .10, i * .2 - .3)
+    put(29.2 + i * .12, bell(1174.7 * 2 ** (n / 12)), .10, i * .2 - .3)
 mix = np.tanh(mix * 1.15)
 mix *= .82 / abs(mix).max()
 with wave.open(sys.argv[1], "wb") as w:

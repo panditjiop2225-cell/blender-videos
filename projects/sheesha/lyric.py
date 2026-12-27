@@ -8,14 +8,19 @@ from pathlib import Path
 from vox import lin
 
 FONT = str(Path(__file__).resolve().parent / "fonts/LilitaOne-Regular.ttf")
+HINDI = str(Path(__file__).resolve().parent / "fonts/Baloo2-VF.ttf")
 CUBE = np.array([[x, y, z] for x in (-.5, .5) for y in (-.5, .5) for z in (-.5, .5)])
 FACES = np.array([[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]])
 
 
 def raster(word, px):
-    f = ImageFont.truetype(FONT, px * 4)
+    if word.isascii():
+        f = ImageFont.truetype(FONT, px * 4)
+    else:                                                  # Devanagari needs real shaping (raqm) for matras and conjuncts
+        f = ImageFont.truetype(HINDI, px * 4, layout_engine=ImageFont.Layout.RAQM)
+        f.set_variation_by_axes([800])
     x0, _, x1, _ = f.getbbox(word)
-    im = Image.new("L", (x1 - x0 + 8, px * 5), 0)
+    im = Image.new("L", (x1 - x0 + 8, px * 7), 0)
     ImageDraw.Draw(im).text((4 - x0, 0), word, 255, f)
     im = im.resize((im.width // 4, im.height // 4), Image.BOX)
     return np.array(im) > 135
@@ -29,18 +34,18 @@ def ease_back(t):
 class Lyric:
     """lines: [[(word, start_beat, highlight)]]. Local space: X right, Y up, Z towards the camera, width 1."""
 
-    def __init__(self, name, lines, mat, px=20, seed=0):
+    def __init__(self, name, lines, mat, px=20, seed=0, lead=1.0):
         P, C, S, W, lay = [], [], [], [], []
         y = 0
         rng = np.random.default_rng(seed)
         widths = []
         for line in lines:
             imgs = [raster(w, px) for w, _, _ in line]
-            gap = round(px * .28)
-            total = sum(i.shape[1] for i in imgs) + gap * (len(imgs) - 1)
+            gaps = [round(px * (.05 if w.endswith('-') else .28)) for w, _, _ in line]
+            total = sum(i.shape[1] for i in imgs) + sum(gaps[:-1])
             widths.append(total)
             x = -total / 2
-            for (word, start, hi), im in zip(line, imgs):
+            for (word, start, hi), im, gap in zip(line, imgs, gaps):
                 j, i = np.nonzero(im)
                 pad = np.pad(im, 2)
                 rim = np.zeros_like(pad)
@@ -59,7 +64,7 @@ class Lyric:
                     S.append(start + .16 * (ii / max(1, im.shape[1])) + .05 * rng.random(n))
                     lay.append(np.full(n, kind))
                 x += im.shape[1] + gap
-            y -= round(px * 1.0)
+            y -= round(px * lead)
         self.P, self.S, self.k = np.concatenate(P), np.concatenate(S), np.concatenate(lay)
         self.P[:, 1] -= (self.P[:, 1].max() + self.P[:, 1].min()) / 2
         self.width = max(widths) + 4

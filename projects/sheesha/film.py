@@ -16,29 +16,31 @@ from mathutils import Matrix, Vector
 import sets
 from chars import HEART, U, Character
 from lyric import Lyric
+from timing import BEATS, BPM, FPS, FRAMES
 from vox import Vox, voxel_material
 
-BPM, FPS, BEATS = 84, 24, 30
-FRAMES = round(BEATS * 60 / BPM * FPS)
-
-# phrase: (start beat, end beat, lines of (word, beat offset, highlight)) - words exactly as supplied
+# Words as sung and as captioned in the user's clip. Offsets are absolute beats, read from the clip's own word timing.
 PHRASES = [
-    (2, 6, [[("Jib", 0, 0), ("te", .3, 0), ("re", .55, 0), ("pakda", .8, 1)],
-            [("yo", 1.6, 0), ("hath", 1.85, 1)], [("tanne", 2.2, 0), ("mera", 2.55, 0)]]),
-    (6, 10, [[("Thodi", 0, 0), ("thodi", .4, 0)], [("main", .8, 0), ("to", 1.05, 0), ("ghabrandi", 1.3, 1)],
-             [("phiru", 1.95, 0), ("su", 2.35, 0)]]),
-    (10, 14, [[("Main", 0, 0), ("to", .2, 0), ("dekh", .4, 0), ("dekh", .75, 0)], [("sheesha", 1.05, 1), ("sharmandi", 1.7, 1)],
-              [("phiru", 2.2, 0), ("su", 2.5, 0)]]),
-    (14, 18, [[("Aakhya", 0, 1), ("me", .35, 0), ("aankh", .6, 1)], [("manne", 1.1, 0), ("ghali", 1.4, 0)],
-              [("jo", 1.8, 0), ("beran", 2.05, 1)]]),
-    (18, 22, [[("Teri", 0, 0), ("jhuk", .3, 1), ("gayi", .65, 1)], [("thi", .95, 0), ("aankh", 1.2, 1)],
-              [("sharma", 1.7, 1), ("ke", 2.1, 0), ("ne", 2.3, 0), ("beran", 2.5, 0)]]),
+    (0, 4.75, [[("तेरे", .1, 0), ("कर", .5, 0), ("द्यूँ", .8, 0), ("हवाले", 1.1, 0)],
+               [("काळा", 1.8, 1), ("डोरा", 2.45, 1), ("छोरी", 3.6, 0), ("का", 4.05, 0)]]),
+    (4.75, 8.95, [[("हाय", 4.75, 0), ("जब", 5.15, 0), ("तै", 5.65, 0), ("रै", 6.2, 0)], [("पकड़्या", 6.5, 1), ("यो", 7.2, 0)],
+                  [("हाथ", 7.5, 1), ("तन्\u200dनै", 7.9, 0), ("मेरा", 8.3, 0)]]),
+    (8.95, 12.4, [[("थोड़ी-", 8.95, 0), ("थोड़ी", 9.3, 0)], [("मैं", 9.65, 0), ("तो", 10.2, 0), ("घबराँदी", 10.6, 1)],
+                  [("फ़िरूँ", 11.2, 0), ("सूँ", 11.65, 0)]]),
+    (12.4, 16.65, [[("हो", 12.4, 0), ("मैं", 12.9, 0), ("तो", 13.45, 0)], [("देख-", 13.85, 0), ("देख", 14.05, 0), ("शीशा", 14.35, 1)],
+                   [("शरमाँदी", 14.9, 1), ("फ़िरूँ", 15.3, 0), ("सूँ", 15.95, 0)]]),
+    (16.65, 20.85, [[("मैं", 16.65, 0), ("तो", 17.15, 0), ("देख-", 17.65, 0), ("देख", 18.05, 0)], [("शीशा", 18.4, 1), ("शरमाँदी", 19.0, 1)],
+                    [("फ़िरूँ", 19.6, 0), ("सूँ", 20.15, 0)]]),
+    (20.85, 24.85, [[("देख-", 20.85, 0), ("देख", 20.95, 0)], [("शीशा", 21.55, 1), ("शरमाँदी", 22.1, 1)],
+                    [("फ़िरूँ", 22.9, 0), ("सूँ", 23.4, 0)]]),
+    (24.85, 29.2, [[("मैं", 24.85, 0), ("तो", 25.45, 0), ("देख-", 25.8, 0), ("देख", 26.2, 0)], [("शीशा", 26.65, 1), ("शरमाँदी", 27.3, 1)],
+                   [("फ़िरूँ", 27.85, 0), ("सूँ", 28.4, 0)]]),
 ]
-EXPECTED = ["Jib te re pakda yo hath tanne mera", "Thodi thodi main to ghabrandi phiru su",
-            "Main to dekh dekh sheesha sharmandi phiru su", "Aakhya me aankh manne ghali jo beran",
-            "Teri jhuk gayi thi aankh sharma ke ne beran"]
-for (_, _, L), want in zip(PHRASES, EXPECTED):
-    assert " ".join(w for line in L for w, _, _ in line) == want
+EXPECTED = ["तेरे कर द्यूँ हवाले काळा डोरा छोरी का", "हाय जब तै रै पकड़्या यो हाथ तन्नै मेरा", "थोड़ी-थोड़ी मैं तो घबराँदी फ़िरूँ सूँ",
+            "हो मैं तो देख-देख शीशा शरमाँदी फ़िरूँ सूँ", "मैं तो देख-देख शीशा शरमाँदी फ़िरूँ सूँ", "देख-देख शीशा शरमाँदी फ़िरूँ सूँ",
+            "मैं तो देख-देख शीशा शरमाँदी फ़िरूँ सूँ"]
+for (_, _, L), want in zip(PHRASES, EXPECTED, strict=True):
+    assert " ".join(w for line in L for w, _, _ in line).replace("- ", "-").replace("\u200d", "") == want, want
 
 
 def cl(x, a=0., b=1.):
@@ -120,20 +122,73 @@ class Film:
                 e.value = .7
             self.hearts.append(o)
         lm = voxel_material("LyricMat", rough=.35, line=.7)
-        self.lyrics = [Lyric(f"Lyric{i}", L, lm, px=30, seed=i) for i, (_, _, L) in enumerate(PHRASES)]
+        self.lyrics = [Lyric(f"Lyric{i}", [[(w, t - p0, h) for w, t, h in l] for l in L], lm, px=40, seed=i, lead=1.32) for i, (p0, _, L) in enumerate(PHRASES)]
         self.vyx = Lyric("VYX", [[("VYX", 0, 1)]], lm, px=30, seed=9)
         self._light()
         self.cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
         s.collection.objects.link(self.cam)
         s.camera = self.cam
         self.cam.data.sensor_fit = "VERTICAL"
-        self.shots = [(0, 2, self.hook, "room"), (2, 3.9, self.hand_a, "lane"), (3.9, 6, self.hand_b, "lane"),
-                      (6, 7.9, self.run, "lane"), (7.9, 10, self.peek, "lane"),
-                      (10, 12, self.check, "room"), (12, 14, self.many, "room"),
-                      (14, 16, self.eyes_a, "field"), (16, 18, self.eyes_b, "field"),
-                      (18, 20, self.bow, "field"), (20, 22, self.bow_b, "field"),
-                      (22, 25, self.flower, "room"), (25, 26.2, self.reveal, "room"), (26.2, 28, self.heart, "room"),
-                      (28, 30.01, self.card, "room")]
+        self.shots = [(0, 2.4, self.hook, "room"), (2.4, 4.75, self.thread, "lane"), (4.75, 6.9, self.hand_a, "lane"), (6.9, 8.95, self.hand_b, "lane"),
+                      (8.95, 10.9, self.run, "lane"), (10.9, 12.4, self.peek, "lane"),
+                      (12.4, 14.7, self.check, "room"), (14.7, 16.65, self.many, "room"),
+                      (16.65, 18.9, self.field_mirror, "field"), (18.9, 20.85, self.bow, "field"),
+                      (20.85, 22.9, self.held, "lane"), (22.9, 24.85, self.hide, "lane"),
+                      (24.85, 27.85, self.flower, "room"), (27.85, 29.2, self.reveal, "room"), (29.2, 31, self.heart, "room"),
+                      (31, 33.01, self.card, "room")]
+        self._props(glass)
+
+    def _props(self, glass):
+        m, s = self.mat, self.s
+        v = Vox((-9, 9), (-9, 9), (-1, 1))                       # kala dora: black thread bracelet with a gold bead
+        q = np.maximum(abs(v.X), abs(v.Y)) + .45 * np.minimum(abs(v.X), abs(v.Y))
+        v.paint((q < 8.6) & (q > 5.6) & (abs(v.Z) < 1), "#17121C").paint((q < 8.6) & (q > 5.6) & (v.Z == 0) & ((v.X + v.Y) % 4 == 0), "#4A3A58")
+        v.box((-2, 2), (-9, -6), (-1, 1), sets.GOLD).box((-1, 1), (-9, -9), (0, 0), "#D8262E")
+        self.dora = v.obj("Dora", U / 2, m)
+        w = Vox((-26, 26), (0, 6), (0, 60))                      # easel for the mirror in the field
+        w.paint((abs(abs(w.X) - 8 - (60 - w.Z) * .2) < 1.6) & (w.Y > 2) & (w.Y < 5), "#8A4A22")
+        w.box((-19, 19), (0, 5), (16, 18), "#A85C2A").box((-10, 10), (3, 4), (58, 60), "#A85C2A")
+        self.easel = w.obj("Easel", .05, m)
+        h = Vox((-17, 17), (-1, 1), (-34, 17))                   # hand mirror: glass in front, heart on the back
+        r = np.hypot(h.X, h.Z)
+        h.paint((r < 17.2) & (r > 13.4), sets.GOLD).paint((r < 17.2) & (r > 13.4) & ((np.floor(np.arctan2(h.Z, h.X) * 5)) % 2 == 0), sets.PINK)
+        h.paint((r <= 13.4) & (h.Y == 1), sets.TEAL).box((-3, 3), (-1, 1), (-34, -17), sets.GOLD).box((-3, 3), (-1, 1), (-28, -26), sets.PINK)
+        rows = HEART
+        W = len(rows[0])
+        for j, row in enumerate(rows):
+            for i, c in enumerate(row):
+                if c == "#":
+                    x, z = 2 * (i - W // 2), 2 * (len(rows) // 2 - j)
+                    h.box((x, x + 1), (1, 1), (z, z + 1), "#FF4F8B")
+        self.hm = h.obj("HandMirror", .030, m)
+        g = self.minis[0][1].copy()
+        s.collection.objects.link(g)
+        self.hmg = g
+        self.back_field = []
+        for o in self.sets["field"][:2]:                         # ground and flowers behind the camera, for the reflection
+            c = o.copy()
+            s.collection.objects.link(c)
+            self.back_field.append(c)
+        sets.at(self.back_field[0], (0, -14, -.17))
+        sets.at(self.back_field[1], (0, -6.6, -.12), pi)
+        for o in (self.easel, self.hm, g):
+            o.visible_shadow = False
+        self.props = [self.dora, self.easel, self.hm, self.hmg, *self.back_field]
+
+    def hand_mirror(self, c, yaw=0., pitch=0., roll=0., s=1.):
+        M = Matrix.Translation(c) @ Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(pitch, 4, "X") @ Matrix.Rotation(roll, 4, "Y")
+        self.hm.hide_render = self.hmg.hide_render = False
+        self.hm.matrix_world = M @ Matrix.Scale(s, 4)
+        self.hmg.matrix_world = M @ Matrix.Scale(s * .030 / .034, 4)
+        return M @ V(0, 0, -.76 * s)
+
+    def wear_dora(self):
+        """The thread she gave him stays on his wrist from then on."""
+        self.dora.hide_render = False
+        self.dora.matrix_world = self.worn()
+
+    def worn(self):
+        return self.boy.parts["foreL"].matrix_world @ Matrix.Translation((-U, -U, -8.9 * U)) @ Matrix.Scale(.86, 4)
 
     def _light(self):
         s = self.s
@@ -179,7 +234,7 @@ class Film:
             for o in objs:
                 o.hide_render = name != place
         for o in [*self.mirror.objs, *self.hearts, self.pillar, *self.clouds, *(x for p in self.minis for x in p),
-                  *(x for p in self.flowers for x in p), *(l.o for l in self.lyrics), self.vyx.o]:
+                  *(x for p in self.flowers for x in p), *(l.o for l in self.lyrics), self.vyx.o, *self.props]:
             o.hide_render = True
         self.t = f / FPS
         if place == "room":
@@ -193,7 +248,10 @@ class Film:
         else:
             self.light("#FFD08A", "#5FB8E8", .8, (.55, .7, -.9), 3.1, (1, .84, .62), (0, -6, 4), (0, 0, 1), 60)
             self.sky([(-6, 26, 8), (5, 28, 10), (-1, 30, 12.5)])
+        self.key.data.use_shadow = fn not in (self.held, self.field_mirror)       # fill for her face in the mirror
         pos, look, fov = fn(beat - a, z - a)
+        if a >= 4 and not self.boy.parts["foreL"].hide_render:
+            self.wear_dora()
         fov *= 1 - .035 * math.exp(-(beat % 1) * 7) * (beat > .5)               # punch on every beat
         shake = .008
         pos = Vector(pos) + V(sin(self.t * 3.1), 0, cos(self.t * 2.7)) * shake
@@ -206,8 +264,8 @@ class Film:
             if p0 <= beat < p1:
                 out = cl((beat - (p1 - .16)) / .16)
                 d = 1.6
-                k = .84 * min(1, .62 / (ly.height / ly.width * .84))
-                ly.update(beat - p0, out, c, d, -.02, 1.02, k, .10 * sin((beat - p0) * .9 - 1.6))
+                k = .86 * min(1, .50 / (ly.height / ly.width * .86))
+                ly.update(beat - p0, out, c, d, -.02, 1.56 - k * ly.height / ly.width, k, .10 * sin((beat - p0) * .9 - 1.6))
 
     def sky(self, spots):
         for c, p in zip(self.clouds, spots):
@@ -244,6 +302,23 @@ class Film:
     def couple(self, b, gx=.74):
         return dict(pos=(-gx, 0, 0), yaw=.55), dict(pos=(gx, 0, 0), yaw=-.55)
 
+    def thread(self, b, n):
+        """She hands him her black thread and it lands on his wrist."""
+        t = self.t
+        B, G = self.couple(b, .72)
+        give, wear = sm(b, .05, .5), snap(b, 1.0, 1.4)
+        wrist = V(-.26, -.60, .92 + bounce(b, .02))
+        hold = V(.42, -.5, .95).lerp(V(.10, -.66, .92), give).lerp(V(.36, -.55, .95), sm(b, 1.35, 1.7))
+        self.boy.pose(**B, t=t, bob=bounce(b), handL=("w", wrist), mouth="smile" if b < 1.2 else "grin", gx=.6, gy=-.7 * (1 - sm(b, 1.5, 1.7)), hy=.2, hp=.08, blush=.35, brow=.7 * wear, lid=blink(b, [.6]))
+        self.girl.pose(**G, t=t, bob=bounce(b + .1), handR=("w", hold), mouth="smile" if b < 1.6 else "shy", gx=-.6, gy=mix(-.6, .1, sm(b, 1.5, 1.7)), hy=-.2, hp=.06, blush=mix(.35, .8, wear), wind=.3, lid=blink(b, [.9, 1.9]))
+        self.dora.hide_render = False
+        offer = Matrix.Translation(hold + V(-.04, -.12, .20 + .02 * sin(t * 7))) @ Matrix.Rotation(.25 * sin(t * 5), 4, "Z") @ Matrix.Rotation(pi / 2, 4, "X") @ Matrix.Rotation(pi, 4, "Z") @ Matrix.Scale(1.5, 4)
+        self.dora.matrix_world = offer.lerp(self.worn(), sm(b, 1.0, 1.3))
+        if b > 1.3:
+            self.burst((-.1, -.3, 1.15), b - 1.3, 10, 31, 1.4, .7, 1.1, .7, size=.8)
+        k = sm(b, 0, n)
+        return (mix(1.1, .1, k), mix(-5.6, -4.7, k), mix(1.45, 1.6, k)), (.07, 0, 1.68), 51
+
     def hand_a(self, b, n):
         t, grab = self.t, sm(b, .55, .95)
         B, G = self.couple(b)
@@ -268,7 +343,7 @@ class Film:
                        mouth="shy", gx=mix(-.7, .6, shy), gy=-.8 * shy, lid=.15 * shy + blink(b, [.4]), hy=mix(-.3, .25, shy), hp=.12 * shy, blush=1, wind=.25)
         self.burst((0, .0, 1.1), b + .4, 22, 2, 1.7, .9, 1.2, .9, life=3)
         k = sm(b, 0, n)
-        return (mix(.9, -.7, k), mix(-5.2, -4.9, k), mix(.8, 1.15, k)), (.07, 0, 1.60), 54
+        return (mix(.9, -.7, k), mix(-5.2, -4.9, k), mix(.8, 1.15, k)), (.07, 0, 1.74), 55
 
     def run(self, b, n):
         t = self.t
@@ -284,6 +359,7 @@ class Film:
 
     def peek(self, b, n):
         t = self.t
+        b, n = b * 2.1 / n, 2.1
         self.pillar.hide_render = False
         sets.at(self.pillar, (-.75, .2, 0))
         out = snap(b, .0, .35) * (1 - .55 * sm(b, 1.05, 1.2) * (1 - sm(b, 1.3, 1.5)))
@@ -347,32 +423,31 @@ class Film:
             k = bow(i)
             hd.matrix_world = M @ Matrix.Translation((0, -.08, 1.66)) @ Matrix.Rotation(1.25 * k, 4, "X") @ Matrix.Translation((0, -.06, .1))
 
-    def eyes_a(self, b, n):
+    def field_mirror(self, b, n):
+        """A big mirror among the sunflowers: she admires herself and the flowers lean in to look."""
         t = self.t
-        self.suns(lambda i: 0, 2.6)
-        lock = sm(b, .5, .8)
-        self.boy.pose(pos=(-.98, 0, 0), yaw=.98, t=t, bob=bounce(b, .03), lean=.07 * lock, gx=.7, gy=.1, mouth="smile", blush=.35, lid=blink(b, [.35]), brow=.4 * lock, wind=.2)
-        self.girl.pose(pos=(.98, 0, 0), yaw=-.98, t=t, bob=bounce(b + .1, .03), gx=-.7, gy=.2, mouth="o" if .6 < b < 1.3 else "smile", brow=lock, blush=mix(.4, 1, lock),
-                       lid=blink(b, [.3, 1.5]), wind=.35)
-        a, z = self.boy.head @ V(.24, -.55, .42), self.girl.head @ V(-.24, -.55, .42)
-        for i in range(7):                                                   # look-line of hearts between their eyes
-            o, k = self.hearts[i], snap(b, .55 + abs(i - 3) * -.06 + .2, .95 + abs(i - 3) * -.06)
-            if b > .6 and k > 0:
-                o.hide_render = False
-                p = a.lerp(z, (i + 1) / 8)
-                o.matrix_world = Matrix.Translation(p + V(0, 0, .03 * sin(t * 8 + i))) @ Matrix.Scale(max(.001, k * (.95 if i == 3 else .5)), 4)
+        lean = snap(b, .7, 1.1)
+        for o in [*self.mirror.objs, self.easel, *self.back_field]:
+            o.hide_render = False
+        self.light("#FFD08A", "#5FB8E8", .85, (.55, .7, -.9), 2.2, (1, .84, .62), (-3.2, 1.6, 3.2), (.84, -1.4, 1.6), 130)
+        self.mirror.set(0)
+        sets.at(self.easel, (0, -.02, 0))
+        spots = [(-2.35, 1.0), (-1.55, .9), (1.5, 1.0), (2.3, .9), (-.7, 1.9), (.75, 1.9), (-1.7, -6.0), (-.75, -6.4), (-2.7, -6.3)]
+        for i, ((st, hd), (x, y)) in enumerate(zip(self.flowers, spots)):
+            st.hide_render = hd.hide_render = False
+            tw = lean * (0 if i > 5 else (.32 if x < 0 else -.32)) + .05 * sin(t * 2.4 + i)
+            M = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(pi if i > 5 else 0, 4, "Z") @ Matrix.Rotation(tw, 4, "Y") @ Matrix.Scale(1.35 + .1 * (i % 3), 4)
+            st.matrix_world = M
+            hd.matrix_world = M @ Matrix.Translation((0, -.08, 1.66)) @ Matrix.Rotation(.35 * lean, 4, "X") @ Matrix.Translation((0, -.06, .1))
+        sway = .20 * sin(b * pi)
+        shy = sm(b, 1.45, 1.75)
+        self.girl.pose(pos=(.84, -1.4, 0), yaw=pi + .36 + sway * .6, t=t, bob=bounce(b, .05), hr=.09 * sin(b * pi), hy=-sway * .5, hp=.08 * shy, wind=.5,
+                       handL=("h", (.36, -.52, .12)) if b > 1.45 else ("b", (.62, -.25, 1.25 + .08 * sin(t * 9))), handR=("b", (-.60, -.25, 1.1)) if b < 1.45 else ("h", (-.36, -.54, .12)),
+                       mouth="grin" if b < 1.45 else "shy", blush=mix(.6, 1, shy), brow=.4, lid=blink(b, [.5]) + .3 * shy)
+        self.boy.pose(visible=False)
+        self.burst((-.5, -.5, 2.55), b - .75, 12, 21, 1.8, .9, 1.1, -.1)
         k = sm(b, 0, n)
-        return (mix(-1.6, .5, k), mix(-7.0, -5.8, k), mix(1.2, 1.7, k)), (0, 0, 1.64), 50
-
-    def eyes_b(self, b, n):
-        t = self.t
-        self.suns(lambda i: 0, 2.6)
-        self.boy.pose(pos=(-1.05, -1.75, 0), yaw=pi - .42, t=t, bob=bounce(b, .02))
-        self.girl.pose(pos=(.28, 0, 0), yaw=-.22, t=t, bob=bounce(b, .02), gx=mix(-.75, -.45, b / n), gy=.1, mouth="o" if b < .7 else "smile", brow=1 - .5 * sm(b, .8, 1.2), blush=1,
-                       hr=.08 * sin(b * 2), hy=-.08, lid=blink(b, [.9, 1.1]), wind=.3)
-        self.burst((.3, .7, 1.7), b - .2, 14, 6, 1.7, .5, 1, .5)
-        k = sm(b, 0, n)
-        return (mix(-.55, .1, k), mix(-4.7, -3.7, k), 1.9), (.12, 0, 1.92), 47
+        return (mix(-2.2, -1.95, k), mix(-5.5, -4.95, k), 2.05), (-.02, 0, 2.0), 47
 
     def bow(self, b, n):
         t = self.t
@@ -384,17 +459,47 @@ class Film:
         k = sm(b, 0, n)
         return (mix(.75, -.35, k), mix(-5.2, -4.2, k), mix(1.9, 1.35, k)), (0, 0, 1.70), 49
 
-    def bow_b(self, b, n):
+    def dusk(self, key=(0, -6, 4), to=(0, 0, 1), power=70):
+        self.light("#FFB27A", "#7C6BD0", .72, (.6, .7, -.75), 2.7, (1, .74, .52), key, to, power)
+
+    def held(self, b, n):
+        """Over her shoulder: he holds up a mirror so she has to see herself blush."""
         t = self.t
-        up = sm(b, .85, 1.15)
-        self.suns(lambda i: 1 - snap(b, .9 + .06 * abs(i - 4), 1.3 + .06 * abs(i - 4)), 2.0)
-        self.boy.pose(pos=(-.80, 0, 0), yaw=.72, t=t, bob=bounce(b, .03), side=.10 * (1 - up), lean=.14 * (1 - up), hr=.14 * (1 - up), gx=.7, gy=-.3 * (1 - up), mouth="smile" if up < .5 else "grin",
-                      brow=.7, blush=.35, handR=("b", (-.3, -.42, 1.1)) if b > 1 else None)
-        self.girl.pose(pos=(.80, 0, 0), yaw=-.35, t=t, bob=bounce(b, .03), hp=.26 * (1 - up), hy=-.15 * up, gx=mix(.4, -.7, up), gy=-1 * (1 - up), lid=.6 * (1 - up) + blink(b, [1.0]),
-                       mouth="shy" if up < .5 else "grin", blush=1, brow=.6 * up, handL=("b", (.08, -.42, 1.02)), handR=("b", (-.12, -.42, .98)), wind=.25)
-        self.burst((0, .5, 1.2), b - 1.0, 18, 7, 1.9, .9, 1.1, .6)
+        self.dusk((-3.2, 1.6, 2.8), (.86, -2, 1.6), 120)
+        up = snap(b, .15, .55)
+        c = V(-.26, -.92, mix(.40, .98, up) + bounce(b, .02))
+        cam = V(mix(-.75, -.60, sm(b, 0, n)), mix(-5.5, -5.0, sm(b, 0, n)), 1.95)
+        cover = sm(b, 1.0, 1.25)
+        self.girl.pose(pos=(.86, -2.0, 0), yaw=pi + .30, t=t, bob=bounce(b, .03), hr=.08 * sin(b * 2.6), hp=.08 * cover, blush=1, wind=.3, brow=1 - cover,
+                       handL=("h", (.36, -.54, mix(-.15, .13, cover))), handR=("h", (-.36, -.54, mix(-.15, .13, cover))),
+                       mouth="o" if b < 1.0 else "shy", lid=blink(b, [.8]) + .25 * cover)
+        face = self.girl.head @ V(0, -.45, .42)
+        nrm = ((cam - c).normalized() + (face - c).normalized()).normalized()
+        q = (-nrm).to_track_quat("Y", "Z").to_euler()
+        grip = self.hand_mirror(c, q.z, q.x, 0, 1.12)
+        self.boy.pose(pos=(-.30, .05, 0), yaw=.10, t=t, bob=bounce(b, .03), handR=("w", grip + V(-.02, .04, .10)), handL=("w", grip + V(.10, .04, .02)), gx=.35, hr=.10 * sin(b * 2),
+                      mouth="smile" if b < 1 else "grin", brow=.7, blush=.4, lid=blink(b, [.6, 1.7]))
+        self.burst((-.3, .5, 1.6), b - 1.05, 16, 22, 1.9, .9, 1.2, .5)
+        return cam, (.02, 0, 1.86), 47
+
+    def hide(self, b, n):
+        """She hides behind the mirror, then peeks over it."""
+        t = self.t
+        self.dusk()
+        down = snap(b, .75, 1.15)
+        again = sm(b, 1.55, 1.8)
+        self.girl.pose(pos=(.62, 0, 0), yaw=-.18, t=t, bob=bounce(b, .03), hp=.10 * (1 - down) + .06, hr=.10 * down, gx=mix(0, -.7, down), gy=.2 * down, lid=blink(b, [.4, 1.5]) + .2 * again,
+                       mouth="shy" if b < 1.0 else "smile", blush=1, brow=mix(.2, .9, down), wind=.35)
+        c = self.girl.head @ V(-.02, -.80, mix(.20, -.46, down))
+        grip = self.hand_mirror(c, pi - .18, 0, .10 * sin(b * 5), 1.0)
+        self.girl.pose(pos=(.62, 0, 0), yaw=-.18, t=t, bob=bounce(b, .03), hp=.10 * (1 - down) + .06, hr=.10 * down, gx=mix(0, -.7, down), gy=.2 * down, lid=blink(b, [.4, 1.5]) + .2 * again,
+                       mouth="shy" if b < 1.0 else "smile", blush=1, brow=mix(.2, .9, down), wind=.35,
+                       handL=("w", grip + V(.10, .06, .12)), handR=("w", grip + V(-.10, .06, .04)))
+        self.boy.pose(pos=(-.82, .15, 0), yaw=.62, t=t, bob=bounce(b, .03), side=.12 * sm(b, .1, .5) * (1 - down * .6), lean=.08, gx=.7, hy=.15, hr=.10 * (1 - down), mouth="smile" if b < .9 else "grin",
+                      brow=.7, blush=.4, lid=blink(b, [1.3]), handR=("b", (-.3, -.42, 1.05)) if b > .9 else None)
+        self.burst((0, .5, 1.5), b - .85, 20, 23, 2.0, 1.0, 1.1, .5)
         k = sm(b, 0, n)
-        return (mix(1.3, -.2, k), mix(-6.4, -5.5, k), 1.6), (0, 0, 1.62), 48
+        return (mix(.9, -.2, k), mix(-6.0, -5.2, k), 1.55), (0, 0, 1.72), 49
 
     def flower(self, b, n):
         """Seen from the mirror's side: he puts the flower in her hair."""
@@ -517,7 +622,7 @@ def main():
             b, o = film.pending_vyx
             bpy.context.view_layer.update()
             film.vyx.update(b + .12, o, film.cam, 3.0, 0, .02, .56, .12 * sin(b * 1.6))
-        part = out / "partial.png"
+        part = out / f"partial{frames[0]}.png"
         film.s.render.filepath = str(part)
         bpy.ops.render.render(write_still=True)
         part.replace(path)
