@@ -2,7 +2,7 @@
 
 Usne bas haath pakda tha… aur main ghar aake sheeshe se hi sharma gayi 🪞🙈
 
-Aankh mili, aankh jhuki, phir baalon mein ek phool… ab batao, pyaar isi ko kehte hain na? 🌼
+Kaala dora uske haath mein, phool mere baalon mein… ab batao, pyaar isi ko kehte hain na? 🌼
 
 Send this to the one jiski wajah se tum sheesha dekh dekh ke smile karte ho 💗
 
@@ -13,4 +13,4 @@ Send this to the one jiski wajah se tum sheesha dekh dekh ke smile karte ho 💗
 
 # Pinned comment
 
-Us insaan ko tag karo jiske saamne tumhari aankh apne aap jhuk jaati hai 🙈👇
+Us insaan ko tag karo jiske baare mein soch ke tum sheesha dekh dekh sharmate ho 🙈👇
